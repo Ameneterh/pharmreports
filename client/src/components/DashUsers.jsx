@@ -99,20 +99,7 @@ export default function DashUsers() {
     try {
       await updateUser(userIdToDelete._id, {
         isDeleted: true,
-      });
-
-      getUsers();
-
-      toast.success("User deleted successfully!");
-    } catch (error) {
-      toast.error(error.message);
-    }
-  };
-
-  const handleUnDeleteUser = async () => {
-    try {
-      await updateUser(userIdToUnDelete._id, {
-        isDeleted: false,
+        status: "deleted",
       });
 
       getUsers();
