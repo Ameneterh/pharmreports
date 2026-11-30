@@ -363,7 +363,9 @@ export const getUsers = async (req, res) => {
   try {
     const users = await User.find({
       role: { $in: ["pharmacist", "pharmtech", "staff"] },
-    }).populate("createdBy");
+    })
+      .sort({ createdAt: 1, _id: 1 })
+      .populate("createdBy");
 
     const userCounts = await User.aggregate([
       {

@@ -70,7 +70,7 @@ export const sendReport = async (req, res) => {
 
     // Prevent a user from submitting more than one report within a rolling 24-hour period.
     const recent = dayjs().tz("Africa/Lagos");
-    const curePeriod = recent.subtract(12, "hours").toDate();
+    const curePeriod = recent.subtract(4, "hours").toDate();
 
     // Use the authenticated user's ID rather than trusting the reporter value supplied by the client.
     const userId = req.user?._id;
@@ -89,13 +89,13 @@ export const sendReport = async (req, res) => {
 
     if (recentReport) {
       const nextSubmissionTime = dayjs(recentReport.createdAt)
-        .add(12, "hours")
+        .add(4, "hours")
         .tz("Africa/Lagos")
         .format("DD/MM/YYYY [at] hh:mm A");
 
       return res.status(429).json({
         success: false,
-        message: `You cannot submit more than one report within 24 hours. Please try again after ${nextSubmissionTime}.`,
+        message: `You recently submitted a report. Please try again after ${nextSubmissionTime}.`,
       });
     }
 

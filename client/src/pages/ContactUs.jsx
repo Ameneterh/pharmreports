@@ -7,6 +7,7 @@ import {
   FaTwitter,
   FaUserInjured,
 } from "react-icons/fa";
+import { LuPhoneCall } from "react-icons/lu";
 import {
   MdOutlineMarkEmailRead,
   MdOutlineDriveFileRenameOutline,
@@ -80,7 +81,7 @@ export default function ContactUs() {
           variants={fadeInUp}
           initial="hidden"
           animate="visible"
-          className="flex-1 flex flex-col lg:flex-row w-full"
+          className="grid grid-cols-1 md:grid-cols-2 w-full bg-white rounded-lg overflow-hidden"
         >
           <form
             onSubmit={handleSubmit}
@@ -158,6 +159,28 @@ export default function ContactUs() {
               Submit Message
             </motion.button>
           </form>
+
+          <div className="flex flex-col p-4 bg-gray-100 text-center items-center justify-center">
+            <p className="text-2xl font-bold">Contact Lead Architect</p>
+            <div className="flex flex-col w-full mt-4 gap-2 items-center">
+              <div className="flex items-center justify-center gap-1 text-lg text-white hover:gap-2 underline-offset-2 w-full max-w-72 bg-blue-600 py-1 rounded-md hover:scale-105 transition-all duration-300">
+                <MdOutlineMarkEmailRead size={20} className="" />
+                <a href="mailto:ameneterh@gmail.com">ameneterh@gmail.com</a>
+              </div>
+              <div className="flex items-center justify-center gap-1 text-lg text-white hover:gap-2 underline-offset-2 w-full max-w-72 bg-green-600 py-1 rounded-md hover:scale-105 transition-all duration-300">
+                <MdWhatsapp size={20} className="" />
+                <a href="https://wa.me/2348154230654" target="_blank">
+                  +2348154230654
+                </a>
+              </div>
+              <div className="flex items-center justify-center gap-1 text-lg text-white hover:gap-2 underline-offset-2 w-full max-w-72 bg-slate-600 py-1 rounded-md hover:scale-105 transition-all duration-300">
+                <LuPhoneCall size={20} className="" />
+                <a href="https://wa.me/2348154230654" target="_blank">
+                  +2348154230654
+                </a>
+              </div>
+            </div>
+          </div>
         </motion.div>
       </motion.div>
     </MainLayout>

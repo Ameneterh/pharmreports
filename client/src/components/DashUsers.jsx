@@ -63,11 +63,11 @@ export default function DashUsers() {
     }
   }, [userIdToDelete]);
 
-  useEffect(() => {
-    if (userIdToUnDelete) {
-      handleUnDeleteUser();
-    }
-  }, [userIdToUnDelete]);
+  // useEffect(() => {
+  //   if (userIdToUnDelete) {
+  //     handleUnDeleteUser();
+  //   }
+  // }, [userIdToUnDelete]);
 
   const handleOpenModal = (userToUpdate) => {
     setSelectedUser(userToUpdate);
@@ -131,7 +131,7 @@ export default function DashUsers() {
 
       switch (sortBy) {
         case "date":
-          result = new Date(a.createdAt) - new Date(b.createdAt);
+          result = new Date(b.createdAt) - new Date(a.createdAt);
           break;
 
         case "user":
