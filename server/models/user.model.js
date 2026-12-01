@@ -101,6 +101,22 @@ const userSchema = new mongoose.Schema(
       ref: "User",
       sparse: true,
     },
+
+    // leave information
+    isOnLeave: {
+      type: Boolean,
+      default: false,
+    },
+
+    leaveStart: {
+      type: Date,
+      default: null,
+    },
+
+    leaveDuration: {
+      type: Number,
+      default: 0,
+    },
   },
   { timestamps: true },
 );

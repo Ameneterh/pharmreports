@@ -147,6 +147,9 @@ export const updateUser = async (req, res) => {
       "isDeleted",
       "isAdmin",
       "status",
+      "isOnLeave",
+      "leaveDuration",
+      "leaveStart",
     ];
 
     for (const field of allowedFields) {

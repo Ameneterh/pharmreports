@@ -27,12 +27,24 @@ export default function DashUsers() {
   const [showAdminModal, setShowAdminModal] = useState(false);
 
   const [userIdToDelete, setUserIdToDelete] = useState(null);
+  const [userOnLeave, setUserOnLeave] = useState(null);
   const [userIdToUnDelete, setUserIdToUnDelete] = useState(null);
 
   const [selectedUser, setSelectedUser] = useState("");
   const [isDeleted, setIsDeleted] = useState(false);
 
   const [formData, setFormData] = useState({});
+  const [leaveStartDate, setLeaveStartDate] = useState("");
+  const [leaveDuration, setLeaveDuration] = useState(0);
+
+  useEffect(() => {
+    try {
+      setLeaveStartDate(userOnLeave?.leaveStart?.slice(0, 10));
+      setLeaveDuration(userOnLeave?.leaveDuration);
+    } catch (error) {
+      console.log(error);
+    }
+  }, [userOnLeave]);
 
   const getUsers = async () => {
     try {
@@ -62,12 +74,6 @@ export default function DashUsers() {
       handleDeleteUser();
     }
   }, [userIdToDelete]);
-
-  // useEffect(() => {
-  //   if (userIdToUnDelete) {
-  //     handleUnDeleteUser();
-  //   }
-  // }, [userIdToUnDelete]);
 
   const handleOpenModal = (userToUpdate) => {
     setSelectedUser(userToUpdate);
@@ -180,10 +186,31 @@ export default function DashUsers() {
     }
   };
 
+  const handleApproveLeave = async (e) => {
+    e.preventDefault();
+
+    console.log(leaveStartDate, leaveDuration);
+
+    try {
+      await updateUser(userOnLeave._id, {
+        isOnLeave: leaveDuration > 0,
+        leaveDuration,
+        leaveStart: leaveDuration > 0 ? leaveStartDate : null,
+      });
+
+      setUserOnLeave(false);
+      getUsers();
+
+      toast.success("User leave approved!");
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
   if (isLoading) return <Spinner />;
 
   return (
-    <div className="w-full table-auto overflow-x-scroll md:mt-4 md:mx-auto p-3 scrollbar scrollbar-track-slate-100 scrollbar-thumb-slate-300 dark:scrollbar-track-slate-700 dark:scrollbar-thumb-slate-500 flex gap-5 mt-8 sm:mt-0">
+    <div className="max-h-svh w-full table-auto overflow-x-scroll md:mt-4 md:mx-auto p-3 scrollbar scrollbar-track-slate-100 scrollbar-thumb-slate-300 dark:scrollbar-track-slate-700 dark:scrollbar-thumb-slate-500 flex gap-5 mt-8 sm:mt-0">
       {showFilters && (
         <UserFiltersComponent
           showFilters={showFilters}
@@ -235,6 +262,9 @@ export default function DashUsers() {
                 <th className="px-4 py-1 text-left">Rank</th>
                 <th className="px-4 py-1 text-left">isAdmin</th>
                 <th className="px-4 py-1 text-left">Actions</th>
+                {user?.isAdmin && (
+                  <th className="px-4 py-1 text-left">Leave</th>
+                )}
               </tr>
             </thead>
             <tbody className="">
@@ -247,22 +277,17 @@ export default function DashUsers() {
                   <td className="px-4 py-1 text-sm text-nowrap">
                     {pickedUser.username}
                   </td>
-                  <td className="flex items-center px-4 py-1 text-sm text-nowrap">
+                  <td className="flex items-center gap-2 px-4 py-1 text-sm text-nowrap">
                     {pickedUser?.fullname}
-                    {pickedUser?.isDeleted && (
-                      <MdOutlineDeleteSweep
-                        size={16}
-                        className="text-red-800 ml-1 cursor-pointer hover:scale-105 hover:text-red-950"
-                        title="User Deleted!"
-                        onClick={() => setUserIdToUnDelete(pickedUser)}
-                      />
-                    )}
-                    {pickedUser.isVerified && !pickedUser.isDeleted && (
-                      <BadgeCheck
-                        size={16}
-                        className="text-blue-800 ml-1 font-extrabold"
-                        title="User Deleted!"
-                      />
+                    {pickedUser.isOnLeave && (
+                      <span className="flex items-center gap-1 bg-black text-white px-1 rounded">
+                        <BadgeCheck
+                          size={16}
+                          className="text-blue-200 font-extrabold"
+                          title="User Deleted!"
+                        />
+                        Leave
+                      </span>
                     )}
                   </td>
                   {user.role === "architect" && (
@@ -317,6 +342,16 @@ export default function DashUsers() {
                       </button>
                     )}
                   </td>
+                  {user?.isAdmin && (
+                    <td>
+                      <button
+                        onClick={() => setUserOnLeave(pickedUser)}
+                        className={`text-sm ${pickedUser?.isOnLeave ? "text-red-700" : "text-blue-800"}`}
+                      >
+                        {pickedUser?.isOnLeave ? "Return" : "Approve"}
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -402,6 +437,88 @@ export default function DashUsers() {
                       className="bg-blue-700 text-white px-4 rounded py-1 text-xs hover:scale-105 transition-all duration-300 hover:bg-blue-800"
                     >
                       Okay
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* modal to approve leave */}
+      {userOnLeave && (
+        <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 p-2">
+          <div className="bg-white p-3 rounded shadow-lg w-96 relative">
+            <div className="flex flex-col p-2 rounded border text-sm">
+              <div className="flex flex-col pb-2 border-b-2">
+                <p className="capitalize font-bold text-lg text-center text-blue-600">
+                  Leave Approval
+                </p>
+                <p className="w-full flex items-center justify-center gap-1 text-xs">
+                  for <span className="font-bold">{userOnLeave?.fullname}</span>
+                </p>
+              </div>
+
+              {/* leave status */}
+              <p
+                className={`absolute top-1 right-1 capitalize rounded-[3px] px-1 py-1 ${userOnLeave?.isOnLeave ? "text-white bg-green-950" : "text-white bg-red-900"}`}
+              >
+                {userOnLeave?.isOnLeave ? "On Leave" : "Not On Leave"}
+              </p>
+
+              {/*  */}
+              <div className="flex mt-3 rounded">
+                <form
+                  onSubmit={handleApproveLeave}
+                  className="w-full flex flex-col gap-2"
+                >
+                  <div className="flex items-center flex-col md:flex-row gap-3">
+                    {/* leave start date */}
+                    <div className="flex flex-col w-full relative mt-2">
+                      <label
+                        htmlFor="validity"
+                        className="text-xs font-semibold absolute -top-2 left-2 bg-white px-1"
+                      >
+                        Leave Start Date
+                      </label>
+                      <input
+                        type="date"
+                        defaultValue={leaveStartDate}
+                        onChange={(e) => setLeaveStartDate(e.target.value)}
+                        className="w-full pl-3 pr-3 py-[6px] bg-white rounded-md border border-gray-700 focus:outline-none text-green-800 placeholder-green-800 transition duration-200"
+                      />
+                    </div>
+
+                    {/* leave duration */}
+                    <div className="flex flex-col w-full relative mt-2">
+                      <label
+                        htmlFor="validity"
+                        className="text-xs font-semibold absolute -top-2 left-2 bg-white px-1"
+                      >
+                        Leave Duration (days)
+                      </label>
+                      <input
+                        type="number"
+                        defaultValue={leaveDuration}
+                        onChange={(e) => setLeaveDuration(e.target.value)}
+                        className="w-full pl-3 pr-3 py-[6px] bg-white rounded-md border border-gray-700 focus:outline-none text-green-800 placeholder-green-800 transition duration-200"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 mt-4">
+                    <button
+                      className="bg-red-700 text-white px-4 rounded py-2 text-xs hover:scale-105 transition-all duration-300 hover:bg-red-800"
+                      onClick={() => setUserOnLeave(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="bg-blue-700 text-white px-4 rounded py-2 text-xs hover:scale-105 transition-all duration-300 hover:bg-blue-800"
+                    >
+                      Approve
                     </button>
                   </div>
                 </form>

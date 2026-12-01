@@ -553,6 +553,17 @@ export const getWeeklySummary1 = async (req, res) => {
   }
 };
 
+// get leave duration, period, and active leave status
+const getLeaveEndDate = (leaveStart, leaveDuration) => {
+  const leaveEndDate = new Date(leaveStart);
+
+  leaveEndDate.setDate(leaveEndDate.getDate() + Number(leaveDuration) - 1);
+
+  leaveEndDate.setHours(23, 59, 59, 999);
+
+  return leaveEndDate;
+};
+
 // New version of getWeeklySummary with improved logic and validation
 export const getWeeklySummary = async (req, res) => {
   try {
@@ -565,7 +576,7 @@ export const getWeeklySummary = async (req, res) => {
     // 1. Get all users who are expected to submit reports
     const users = await User.find({
       role: { $ne: "architect" },
-      status: { $ne: "deleted" },
+      status: "active",
       rank: {
         $in: [
           "Pharmacy Technician",
@@ -578,8 +589,43 @@ export const getWeeklySummary = async (req, res) => {
           "Asst Director",
         ],
       },
-      status: "active",
-    }).select("_id fullname role");
+    }).select("_id fullname role isOnLeave leaveDuration leaveStart");
+
+    // const users = await User.find({
+    //   role: { $ne: "architect" },
+    //   status: { $ne: "deleted" },
+    //   rank: {
+    //     $in: [
+    //       "Pharmacy Technician",
+    //       "Senior Pharm Tech",
+    //       "Intern Pharmacist",
+    //       "Pharmacist 1",
+    //       "Senior Pharmacist",
+    //       "Principal Pharmacist",
+    //       "Chief Pharmacist",
+    //       "Asst Director",
+    //     ],
+    //   },
+    //   status: "active",
+    // }).select("_id fullname role");
+
+    // get eligible users
+
+    const eligibleUsers = users.filter((user) => {
+      if (!user.isOnLeave || !user.leaveStart || !user.leaveDuration) {
+        return true;
+      }
+
+      const leaveEndDate = getLeaveEndDate(user.leaveStart, user.leaveDuration);
+
+      const leaveStartDate = new Date(user.leaveStart);
+
+      // Exclude only when leave overlaps the reporting period
+      const leaveOverlapsReportingPeriod =
+        leaveStartDate <= end && leaveEndDate >= start;
+
+      return !leaveOverlapsReportingPeriod;
+    });
 
     // 2. Get reports submitted within the selected period
     const reports = await Report.find({
@@ -592,7 +638,7 @@ export const getWeeklySummary = async (req, res) => {
     // 3. Initialize EVERY user with zero reports/interventions
     const summary = {};
 
-    users.forEach((user) => {
+    eligibleUsers.forEach((user) => {
       summary[user._id.toString()] = {
         name: user.fullname,
         totalReports: 0,
@@ -608,13 +654,15 @@ export const getWeeklySummary = async (req, res) => {
 
       // In case a report belongs to a user that wasn't
       // included in the users query
-      if (!summary[id]) {
-        summary[id] = {
-          name: report.reporter.fullname,
-          totalReports: 0,
-          interventions: 0,
-        };
-      }
+      if (!summary[id]) return;
+
+      // if (!summary[id]) {
+      //   summary[id] = {
+      //     name: report.reporter.fullname,
+      //     totalReports: 0,
+      //     interventions: 0,
+      //   };
+      // }
 
       summary[id].totalReports++;
 
