@@ -53,7 +53,12 @@ export default function DashReports() {
     lastSunday.setDate(today.getDate() - day);
     lastSunday.setHours(0, 0, 0, 0);
 
-    return lastSunday.toISOString().split("T")[0];
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Lagos",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(lastSunday);
   };
 
   const { user } = useAuthStore();
@@ -77,7 +82,12 @@ export default function DashReports() {
   const [startIndex, setStartIndex] = useState(0);
   const [startDate, setStartDate] = useState(getLastSunday());
   const [endDate, setEndDate] = useState(
-    new Date().toISOString().split("T")[0],
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Lagos",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date()),
   );
 
   const [showMore, setShowMore] = useState(true);
